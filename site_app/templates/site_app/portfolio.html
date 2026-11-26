@@ -1,0 +1,22 @@
+{% extends "site_app/base.html" %}
+{% block title %}Наши объекты — {{ company.name }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Портфолио</span>
+    <h1>Наши объекты</h1>
+    <p>Реальные результаты: как было и как стало. Наведите на фото, чтобы увидеть, как было до ремонта.</p>
+  </div>
+</section>
+<section class="section pt-5">
+  <div class="container">
+    <div class="row g-4">
+      {% for project in projects %}
+      <div class="col-md-6 col-lg-4">{% include "site_app/_project_card.html" %}</div>
+      {% empty %}
+      <p class="text-muted">Объекты скоро появятся.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

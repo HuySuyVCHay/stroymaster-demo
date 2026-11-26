@@ -1,0 +1,25 @@
+{% extends "site_app/base.html" %}
+{% block title %}{{ project.title }} — {{ company.name }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <a href="{% url 'portfolio' %}" class="back-link"><i class="bi bi-arrow-left"></i> Все объекты</a>
+    <h1>{{ project.title }}</h1>
+    <div class="project-meta light">
+      {% if project.location %}<span><i class="bi bi-geo-alt"></i>{{ project.location }}</span>{% endif %}
+      {% if project.area %}<span><i class="bi bi-rulers"></i>{{ project.area }} м²</span>{% endif %}
+      {% if project.duration %}<span><i class="bi bi-calendar3"></i>{{ project.duration }}</span>{% endif %}
+    </div>
+  </div>
+</section>
+<section class="section pt-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-6"><figure class="photo"><img src="{{ project.image_before.url }}" alt="До ремонта"><figcaption>До</figcaption></figure></div>
+      <div class="col-md-6"><figure class="photo"><img src="{{ project.image_after.url }}" alt="После ремонта"><figcaption class="after">После</figcaption></figure></div>
+    </div>
+    {% if project.description %}<div class="project-text">{{ project.description|linebreaks }}</div>{% endif %}
+    <div class="text-center mt-5"><a href="{% url 'home' %}#contact" class="btn btn-accent btn-lg px-5">Хочу так же</a></div>
+  </div>
+</section>
+{% endblock %}

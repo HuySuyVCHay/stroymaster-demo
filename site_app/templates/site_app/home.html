@@ -1,0 +1,114 @@
+{% extends "site_app/base.html" %}
+{% load humanize_extras %}
+{% block content %}
+<section class="hero">
+  <div class="container position-relative">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="hero-badge"><i class="bi bi-patch-check-fill"></i> Гарантия {{ company.warranty_years }} лет по договору</span>
+        <h1 class="hero-title">Ремонт и строительство <span>под ключ</span> без нервов и переплат</h1>
+        <p class="hero-text">{{ company.description|truncatewords:28 }}</p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="#contact" class="btn btn-accent btn-lg px-4">Рассчитать стоимость</a>
+          <a href="{% url 'portfolio' %}" class="btn btn-outline-light btn-lg px-4">Смотреть объекты</a>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="hero-stats">
+          <div class="stat"><b>{{ company.years }}+</b><span>лет на рынке</span></div>
+          <div class="stat"><b>{{ company.projects_done }}+</b><span>объектов сдано</span></div>
+          <div class="stat"><b>{{ company.warranty_years }} лет</b><span>гарантии</span></div>
+          <div class="stat"><b>0 сум</b><span>за замер и смету</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Что мы делаем</span>
+      <h2>Услуги</h2>
+    </div>
+    <div class="row g-4">
+      {% for service in services %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="service-card">
+          <div class="service-icon"><i class="bi {{ service.icon }}"></i></div>
+          <h3>{{ service.title }}</h3>
+          <p>{{ service.short }}</p>
+          {% if service.price_from %}<div class="service-price">от {{ service.price_from|money }} сум/м²</div>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Как мы работаем</span>
+      <h2>5 шагов до готового ремонта</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><span>01</span><h4>Заявка</h4><p>Оставляете заявку, мы перезваниваем за 15 минут</p></div>
+      <div class="step"><span>02</span><h4>Замер</h4><p>Бесплатно выезжаем на объект и делаем замеры</p></div>
+      <div class="step"><span>03</span><h4>Смета</h4><p>Готовим точную смету — цена фиксируется в договоре</p></div>
+      <div class="step"><span>04</span><h4>Работы</h4><p>Делаем ремонт и присылаем фотоотчёты каждую неделю</p></div>
+      <div class="step"><span>05</span><h4>Сдача</h4><p>Принимаете объект и получаете гарантию</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div><span class="eyebrow">Портфолио</span><h2>Объекты до и после</h2></div>
+      <a href="{% url 'portfolio' %}" class="link-arrow">Все объекты <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for project in projects %}
+      <div class="col-md-6 col-lg-4">{% include "site_app/_project_card.html" %}</div>
+      {% endfor %}
+    </div>
+    <p class="hint"><i class="bi bi-hand-index"></i> Наведите на фото, чтобы увидеть, как было до ремонта</p>
+  </div>
+</section>
+
+<section class="section section-soft" id="reviews">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Отзывы</span>
+      <h2>Что говорят клиенты</h2>
+    </div>
+    <div class="row g-4">
+      {% for review in reviews %}
+      <div class="col-md-6 col-lg-4">
+        <div class="review-card">
+          <div class="stars">{% for i in "12345" %}<i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>{% endfor %}</div>
+          <p>«{{ review.text }}»</p>
+          <div class="review-author"><span class="avatar">{{ review.author|first }}</span>{{ review.author }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <div class="container">
+    <div class="cta-box">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-4">
+          <span class="eyebrow">Бесплатно</span>
+          <h2 class="mb-3">Рассчитаем стоимость вашего ремонта</h2>
+          <p class="text-muted mb-0">Оставьте заявку — инженер перезвонит, ответит на вопросы и запишет на бесплатный замер.</p>
+        </div>
+        <div class="col-lg-8">{% include "site_app/_lead_form.html" %}</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
