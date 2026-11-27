@@ -57,18 +57,12 @@
 <section class="section" style="padding-top:0">
   <div class="wrap">
     <div class="section-head">
-      <h2>Как было и как стало</h2>
-      <p>Потяните ползунок на фото, чтобы сравнить квартиру до и после ремонта.</p>
+      <h2>Объекты, которые мы сдали</h2>
+      <p>Снимаем каждый объект во время работ и после сдачи. Эти же фото клиент получает в еженедельном отчёте.</p>
     </div>
     {% with featured=projects.0 %}
     <div class="featured">
-      <div class="compare" style="--pos:50%">
-        <img src="{{ featured.image_after.url }}" alt="{{ featured.title }} после ремонта">
-        <img class="before" src="{{ featured.image_before.url }}" alt="{{ featured.title }} до ремонта">
-        <input type="range" min="0" max="100" value="50" aria-label="Сравнить до и после">
-        <span class="compare-handle"></span>
-        <span class="compare-tag b">До</span><span class="compare-tag a">После</span>
-      </div>
+      {% include "site_app/_pair.html" with project=featured %}
       <div>
         <h3>{{ featured.title }}</h3>
         <dl class="facts">

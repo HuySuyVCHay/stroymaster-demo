@@ -9,16 +9,7 @@
 </section>
 <section class="section">
   <div class="wrap detail-grid">
-    <div>
-      <div class="compare" style="--pos:50%">
-        <img src="{{ project.image_after.url }}" alt="{{ project.title }} после ремонта">
-        <img class="before" src="{{ project.image_before.url }}" alt="{{ project.title }} до ремонта">
-        <input type="range" min="0" max="100" value="50" aria-label="Сравнить до и после">
-        <span class="compare-handle"></span>
-        <span class="compare-tag b">До</span><span class="compare-tag a">После</span>
-      </div>
-      <p class="compare-hint">Потяните ползунок, чтобы сравнить.</p>
-    </div>
+    {% include "site_app/_pair.html" %}
     <div>
       <dl class="facts">
         {% if project.location %}<dt>Где</dt><dd>{{ project.location }}</dd>{% endif %}

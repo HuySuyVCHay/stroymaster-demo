@@ -1,9 +1,11 @@
+from pathlib import Path
+
 from django.core.files.base import ContentFile
 from django.core.management.base import BaseCommand
 
 from site_app.models import CompanyInfo, Project, Review, Service
 
-from site_app.demo_images import after, before, to_file
+PHOTOS = Path(__file__).resolve().parents[2] / "demo_photos"
 
 SERVICES = [
     ("Ремонт квартир под ключ", "bi-house-check", "От демонтажа до уборки: один договор, одна смета, один ответственный", 350000),
@@ -15,12 +17,18 @@ SERVICES = [
 ]
 
 PROJECTS = [
-    ("Квартира в новостройке", "living", (232, 226, 214), (88, 110, 140), "Самарканд, ул. Регистан", 78, "6 недель"),
-    ("Кухня-гостиная", "kitchen", (240, 238, 232), (70, 120, 110), "Ташкент, Юнусабад", 32, "4 недели"),
-    ("Санузел под ключ", "bath", (226, 232, 236), (60, 90, 120), "Самарканд, мкр. Сочи", 6, "2 недели"),
-    ("Спальня в скандинавском стиле", "bedroom", (236, 230, 222), (170, 120, 90), "Самарканд, Сиаб", 16, "3 недели"),
-    ("Офис IT-компании", "office", (230, 234, 238), (29, 78, 158), "Ташкент, Мирабад", 120, "8 недель"),
-    ("Прихожая и коридор", "hall", (238, 232, 224), (120, 100, 80), "Бухара, центр", 12, "10 дней"),
+    ("Квартира в новостройке", "living", "Самарканд, ул. Регистан", 78, "6 недель",
+     "Взяли квартиру после демонтажа: выровняли стены и пол, развели электрику, сделали чистовую отделку. Материалы закупали по оптовым ценам, заказчик получал фотоотчёт каждую неделю."),
+    ("Кухня-гостиная", "kitchen", "Ташкент, Юнусабад", 32, "4 недели",
+     "Объединили кухню с гостиной, перенесли мойку к окну, собрали кухню на заказ и положили ламинат 33 класса."),
+    ("Санузел под ключ", "bath", "Самарканд, мкр. Сочи", 6, "2 недели",
+     "Гидроизоляция, крупноформатная плитка, отдельно стоящая ванна и скрытый монтаж сантехники."),
+    ("Спальня в светлых тонах", "bedroom", "Самарканд, Сиаб", 16, "3 недели",
+     "Утеплили наружную стену, сделали шумоизоляцию, покрасили стены и заменили окна."),
+    ("Офис IT-компании", "office", "Ташкент, Мирабад", 120, "8 недель",
+     "Open space в стиле лофт: оставили бетонный потолок, сделали новую электрику под 40 рабочих мест и стеклянные перегородки."),
+    ("Прихожая и коридор", "hall", "Бухара, центр", 12, "10 дней",
+     "Заменили проводку и щиток, выровняли стены, встроили шкаф и положили инженерную доску."),
 ]
 
 REVIEWS = [
@@ -66,19 +74,14 @@ class Command(BaseCommand):
                 title=title, defaults={"icon": icon, "short": short, "price_from": price, "order": i}
             )
 
-        for i, (title, kind, wall, accent, location, area, duration) in enumerate(PROJECTS):
+        for i, (title, kind, location, area, duration, description) in enumerate(PROJECTS):
             if Project.objects.filter(title=title).exists():
                 continue
             project = Project(
-                title=title,
-                location=location,
-                area=area,
-                duration=duration,
-                order=i,
-                description="Полный цикл работ: демонтаж, выравнивание стен и пола, электрика, отделка и уборка. Материалы закупали сами по оптовым ценам, заказчик получал фотоотчёт каждую неделю.",
+                title=title, location=location, area=area, duration=duration, order=i, description=description
             )
-            project.image_before.save(f"before_{i + 1}.jpg", ContentFile(to_file(before(i))), save=False)
-            project.image_after.save(f"after_{i + 1}.jpg", ContentFile(to_file(after(kind, wall, accent))), save=False)
+            project.image_before.save(f"{kind}_before.jpg", ContentFile((PHOTOS / f"{kind}_before.jpg").read_bytes()), save=False)
+            project.image_after.save(f"{kind}_after.jpg", ContentFile((PHOTOS / f"{kind}_after.jpg").read_bytes()), save=False)
             project.save()
 
         for author, text, rating in REVIEWS:

@@ -14,13 +14,6 @@
     });
   }
 
-  document.querySelectorAll(".compare").forEach(function (box) {
-    var range = box.querySelector("input");
-    var update = function () { box.style.setProperty("--pos", range.value + "%"); };
-    range.addEventListener("input", update);
-    update();
-  });
-
   var calc = document.getElementById("calc");
   if (!calc) return;
 
