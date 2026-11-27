@@ -1,7 +1,7 @@
 import io
 import random
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 W, H = 1200, 900
 BACK = (300, 200, 900, 620)
@@ -14,6 +14,27 @@ def _room(draw, wall, side, floor, ceiling):
     draw.polygon([(W, 0), (r, t), (r, b), (W, H)], fill=side)
     draw.polygon([(0, H), (l, b), (r, b), (W, H)], fill=floor)
     draw.rectangle(BACK, fill=wall)
+
+
+def _light(img, warm):
+    mask = Image.new("L", (W, H), 0)
+    md = ImageDraw.Draw(mask)
+    for i in range(40):
+        k = i / 40
+        md.ellipse((W * (0.5 - 0.9 + 0.9 * k), H * (0.25 - 0.9 + 0.9 * k), W * (0.5 + 0.9 - 0.9 * k), H * (0.25 + 0.9 - 0.9 * k)), fill=int(255 * k))
+    mask = mask.filter(ImageFilter.GaussianBlur(60))
+    glow = Image.new("RGB", (W, H), warm)
+    dark = Image.new("RGB", (W, H), (20, 22, 26))
+    img = Image.composite(Image.blend(img, glow, 0.12), Image.blend(img, dark, 0.28), mask)
+    return img
+
+
+def _shadow(img, box, strength=90):
+    sh = Image.new("L", (W, H), 0)
+    x0, y0, x1, y1 = box
+    ImageDraw.Draw(sh).ellipse((x0 - 20, y1 - 18, x1 + 20, y1 + 18), fill=strength)
+    sh = sh.filter(ImageFilter.GaussianBlur(14))
+    return Image.composite(Image.new("RGB", (W, H), (30, 30, 30)), img, sh)
 
 
 def _noise(img, amount):
@@ -51,6 +72,7 @@ def before(seed):
     d.rectangle((820, 640, 960, 760), fill=(170, 160, 140))
     d.rectangle((830, 650, 950, 700), fill=(190, 180, 160))
     _noise(img, 18)
+    img = _light(img, (255, 240, 210))
     return img.filter(ImageFilter.GaussianBlur(0.6))
 
 
@@ -89,6 +111,7 @@ def after(kind, wall, accent):
             d.line([(l, gy), (r, gy)], fill=tuple(c - 12 for c in wall), width=2)
     else:
         _laminate(d, floor)
+    d.rectangle((l, b - 10, r, b), fill=(250, 250, 248) if kind != "bath" else tuple(c - 20 for c in wall))
     for cx in (450, 600, 750):
         d.ellipse((cx - 14, 60, cx + 14, 74), fill=(255, 250, 220))
     if kind == "living":
@@ -134,7 +157,22 @@ def after(kind, wall, accent):
         d.rounded_rectangle((r - 230, t + 70, r - 60, t + 300), 80, fill=(225, 235, 240), outline=(200, 190, 170), width=6)
         d.rectangle((r - 260, b - 110, r - 30, b - 10), fill=accent)
         _plant(d, 260, 700)
-    return img
+    furniture = {
+        "living": (l + 290, b - 230, r - 40, b - 20),
+        "kitchen": (l, b - 150, r, b),
+        "bath": (l + 40, b - 140, l + 380, b - 10),
+        "bedroom": (l + 40, b - 150, l + 420, b - 10),
+        "office": (l + 300, b - 130, r - 40, b - 10),
+        "hall": (r - 260, b - 110, r - 30, b - 10),
+    }
+    img = _shadow(img, furniture[kind])
+    d = ImageDraw.Draw(img)
+    if kind in ("living", "bedroom", "office"):
+        patch = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(patch).polygon([(l + 80, b + 10), (l + 300, b + 10), (l + 380, H - 60), (l + 60, H - 60)], fill=60)
+        patch = patch.filter(ImageFilter.GaussianBlur(30))
+        img = Image.composite(Image.new("RGB", (W, H), (255, 248, 225)), img, patch)
+    return _light(img, (255, 246, 228))
 
 
 def to_file(img):

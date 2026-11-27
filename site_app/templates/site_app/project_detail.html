@@ -2,24 +2,32 @@
 {% block title %}{{ project.title }} — {{ company.name }}{% endblock %}
 {% block content %}
 <section class="page-head">
-  <div class="container">
+  <div class="wrap">
     <a href="{% url 'portfolio' %}" class="back-link"><i class="bi bi-arrow-left"></i> Все объекты</a>
     <h1>{{ project.title }}</h1>
-    <div class="project-meta light">
-      {% if project.location %}<span><i class="bi bi-geo-alt"></i>{{ project.location }}</span>{% endif %}
-      {% if project.area %}<span><i class="bi bi-rulers"></i>{{ project.area }} м²</span>{% endif %}
-      {% if project.duration %}<span><i class="bi bi-calendar3"></i>{{ project.duration }}</span>{% endif %}
-    </div>
   </div>
 </section>
-<section class="section pt-5">
-  <div class="container">
-    <div class="row g-4">
-      <div class="col-md-6"><figure class="photo"><img src="{{ project.image_before.url }}" alt="До ремонта"><figcaption>До</figcaption></figure></div>
-      <div class="col-md-6"><figure class="photo"><img src="{{ project.image_after.url }}" alt="После ремонта"><figcaption class="after">После</figcaption></figure></div>
+<section class="section">
+  <div class="wrap detail-grid">
+    <div>
+      <div class="compare" style="--pos:50%">
+        <img src="{{ project.image_after.url }}" alt="{{ project.title }} после ремонта">
+        <img class="before" src="{{ project.image_before.url }}" alt="{{ project.title }} до ремонта">
+        <input type="range" min="0" max="100" value="50" aria-label="Сравнить до и после">
+        <span class="compare-handle"></span>
+        <span class="compare-tag b">До</span><span class="compare-tag a">После</span>
+      </div>
+      <p class="compare-hint">Потяните ползунок, чтобы сравнить.</p>
     </div>
-    {% if project.description %}<div class="project-text">{{ project.description|linebreaks }}</div>{% endif %}
-    <div class="text-center mt-5"><a href="{% url 'home' %}#contact" class="btn btn-accent btn-lg px-5">Хочу так же</a></div>
+    <div>
+      <dl class="facts">
+        {% if project.location %}<dt>Где</dt><dd>{{ project.location }}</dd>{% endif %}
+        {% if project.area %}<dt>Площадь</dt><dd>{{ project.area }} м²</dd>{% endif %}
+        {% if project.duration %}<dt>Срок</dt><dd>{{ project.duration }}</dd>{% endif %}
+      </dl>
+      {% if project.description %}{{ project.description|linebreaks }}{% endif %}
+      <a href="{% url 'home' %}#order" class="btn-main">Хочу такой же ремонт</a>
+    </div>
   </div>
 </section>
 {% endblock %}

@@ -11,7 +11,7 @@ def _handle_lead(request):
     if request.method == "POST" and form.is_valid():
         lead = form.save()
         notify_new_lead(lead)
-        messages.success(request, "Спасибо! Мы перезвоним вам в течение 15 минут.")
+        messages.success(request, "Заявка отправлена. Инженер перезвонит в течение 15 минут.")
         return form, True
     return form, False
 
@@ -19,7 +19,7 @@ def _handle_lead(request):
 def home(request):
     form, sent = _handle_lead(request)
     if sent:
-        return redirect("/#contact")
+        return redirect("/#order")
     return render(request, "site_app/home.html", {
         "services": Service.objects.filter(is_active=True),
         "projects": Project.objects.filter(is_active=True)[:6],

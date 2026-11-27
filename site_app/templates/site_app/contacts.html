@@ -2,30 +2,23 @@
 {% block title %}Контакты — {{ company.name }}{% endblock %}
 {% block content %}
 <section class="page-head">
-  <div class="container">
-    <span class="eyebrow">Связаться с нами</span>
+  <div class="wrap">
     <h1>Контакты</h1>
-    <p>Звоните, пишите или оставьте заявку — ответим в течение 15 минут.</p>
+    <p>Позвоните, напишите в Telegram или оставьте заявку. Ответим в течение 15 минут.</p>
   </div>
 </section>
-<section class="section pt-5">
-  <div class="container">
-    <div class="row g-4">
-      <div class="col-lg-4">
-        <div class="contact-list">
-          {% if company.phone %}<a href="tel:{{ company.phone|cut:' ' }}" class="contact-item"><i class="bi bi-telephone"></i><div><small>Телефон</small>{{ company.phone }}</div></a>{% endif %}
-          {% if company.telegram %}<a href="https://t.me/{{ company.telegram }}" class="contact-item" target="_blank" rel="noopener"><i class="bi bi-telegram"></i><div><small>Telegram</small>@{{ company.telegram }}</div></a>{% endif %}
-          {% if company.email %}<a href="mailto:{{ company.email }}" class="contact-item"><i class="bi bi-envelope"></i><div><small>Email</small>{{ company.email }}</div></a>{% endif %}
-          {% if company.address %}<div class="contact-item"><i class="bi bi-geo-alt"></i><div><small>Офис</small>{{ company.address }}</div></div>{% endif %}
-          {% if company.work_hours %}<div class="contact-item"><i class="bi bi-clock"></i><div><small>Часы работы</small>{{ company.work_hours }}</div></div>{% endif %}
-        </div>
-      </div>
-      <div class="col-lg-8">
-        <div class="cta-box">
-          <h2 class="mb-4">Оставить заявку</h2>
-          {% include "site_app/_lead_form.html" %}
-        </div>
-      </div>
+<section class="section">
+  <div class="wrap contact-grid">
+    <ul class="contact-list">
+      {% if company.phone %}<li><span>Телефон</span><a href="tel:{{ company.phone|cut:' ' }}">{{ company.phone }}</a></li>{% endif %}
+      {% if company.telegram %}<li><span>Telegram</span><a href="https://t.me/{{ company.telegram }}" target="_blank" rel="noopener">@{{ company.telegram }}</a></li>{% endif %}
+      {% if company.email %}<li><span>Почта</span><a href="mailto:{{ company.email }}">{{ company.email }}</a></li>{% endif %}
+      {% if company.address %}<li><span>Офис</span><b>{{ company.address }}</b></li>{% endif %}
+      {% if company.work_hours %}<li><span>Часы работы</span><b>{{ company.work_hours }}</b></li>{% endif %}
+    </ul>
+    <div class="form-card">
+      <h2>Записаться на замер</h2>
+      {% include "site_app/_lead_form.html" %}
     </div>
   </div>
 </section>

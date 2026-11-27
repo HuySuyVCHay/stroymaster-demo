@@ -1,16 +1,5 @@
 <a class="project-card" href="{% url 'project_detail' project.pk %}">
-  <div class="ba">
-    <img src="{{ project.image_after.url }}" alt="{{ project.title }} — после ремонта" class="ba-after" loading="lazy">
-    <img src="{{ project.image_before.url }}" alt="{{ project.title }} — до ремонта" class="ba-before" loading="lazy">
-    <span class="ba-tag ba-tag-before">До</span>
-    <span class="ba-tag ba-tag-after">После</span>
-  </div>
-  <div class="project-body">
-    <h3>{{ project.title }}</h3>
-    <div class="project-meta">
-      {% if project.location %}<span><i class="bi bi-geo-alt"></i>{{ project.location }}</span>{% endif %}
-      {% if project.area %}<span><i class="bi bi-rulers"></i>{{ project.area }} м²</span>{% endif %}
-      {% if project.duration %}<span><i class="bi bi-calendar3"></i>{{ project.duration }}</span>{% endif %}
-    </div>
-  </div>
+  <div class="thumb"><img src="{{ project.image_after.url }}" alt="{{ project.title }} после ремонта" loading="lazy"></div>
+  <h3>{{ project.title }}</h3>
+  <p>{% if project.location %}{{ project.location }}{% endif %}{% if project.area %}, {{ project.area }} м²{% endif %}{% if project.duration %}, {{ project.duration }}{% endif %}</p>
 </a>

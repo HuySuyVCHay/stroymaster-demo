@@ -2,113 +2,143 @@
 {% load humanize_extras %}
 {% block content %}
 <section class="hero">
-  <div class="container position-relative">
-    <div class="row align-items-center g-5">
-      <div class="col-lg-7">
-        <span class="hero-badge"><i class="bi bi-patch-check-fill"></i> Гарантия {{ company.warranty_years }} лет по договору</span>
-        <h1 class="hero-title">Ремонт и строительство <span>под ключ</span> без нервов и переплат</h1>
-        <p class="hero-text">{{ company.description|truncatewords:28 }}</p>
-        <div class="d-flex flex-wrap gap-3">
-          <a href="#contact" class="btn btn-accent btn-lg px-4">Рассчитать стоимость</a>
-          <a href="{% url 'portfolio' %}" class="btn btn-outline-light btn-lg px-4">Смотреть объекты</a>
-        </div>
-      </div>
-      <div class="col-lg-5">
-        <div class="hero-stats">
-          <div class="stat"><b>{{ company.years }}+</b><span>лет на рынке</span></div>
-          <div class="stat"><b>{{ company.projects_done }}+</b><span>объектов сдано</span></div>
-          <div class="stat"><b>{{ company.warranty_years }} лет</b><span>гарантии</span></div>
-          <div class="stat"><b>0 сум</b><span>за замер и смету</span></div>
-        </div>
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Ремонт квартир в Самарканде по цене из договора</h1>
+      <p class="hero-lead">Считаем смету на бесплатном замере и фиксируем её в договоре. Дальше цена не растёт, а каждую неделю вы получаете фотоотчёт с объекта.</p>
+      <p class="hero-facts">Работаем {{ company.years }} лет, сдали {{ company.projects_done }} объектов. На все работы даём гарантию {{ company.warranty_years }} лет.</p>
+      <div class="hero-actions">
+        <a href="#order" class="btn-main">Вызвать замерщика бесплатно</a>
+        <a href="{% url 'portfolio' %}" class="btn-line">Посмотреть объекты</a>
       </div>
     </div>
+
+    <form class="calc" id="calc" aria-labelledby="calc-title">
+      <h2 id="calc-title">Сколько будет стоить ваш ремонт</h2>
+      <div class="calc-label"><label for="calc-area">Площадь квартиры</label><output for="calc-area" id="calc-area-out">60 м²</output></div>
+      <input type="range" id="calc-area" min="10" max="200" step="1" value="60">
+      <fieldset class="calc-types">
+        <legend>Какой ремонт нужен</legend>
+        <div class="calc-options">
+          <label><input type="radio" name="calc-type" value="cosmetic"><span>Косметический</span></label>
+          <label><input type="radio" name="calc-type" value="capital" checked><span>Капитальный</span></label>
+          <label><input type="radio" name="calc-type" value="design"><span>С дизайн-проектом</span></label>
+        </div>
+      </fieldset>
+      <div class="calc-result" aria-live="polite">
+        <div>Стоимость работ</div>
+        <div class="calc-price" id="calc-price">22,7–27,7 млн сум</div>
+        <p class="calc-note" id="calc-note">Срок около 6–8 недель. Точную цену назовём после замера.</p>
+      </div>
+      <a href="#order" class="btn-main" id="calc-apply">Зафиксировать цену на замере</a>
+    </form>
   </div>
 </section>
 
-<section class="section">
-  <div class="container">
+<section class="section" id="services">
+  <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow">Что мы делаем</span>
-      <h2>Услуги</h2>
+      <h2>Услуги и цены за квадратный метр</h2>
+      <p>Цены за работу. Материалы закупаем по оптовым ценам и показываем чеки.</p>
     </div>
-    <div class="row g-4">
+    <div class="price-list">
       {% for service in services %}
-      <div class="col-sm-6 col-lg-4">
-        <div class="service-card">
-          <div class="service-icon"><i class="bi {{ service.icon }}"></i></div>
-          <h3>{{ service.title }}</h3>
-          <p>{{ service.short }}</p>
-          {% if service.price_from %}<div class="service-price">от {{ service.price_from|money }} сум/м²</div>{% endif %}
-        </div>
+      <div class="price-row">
+        <i class="ico bi {{ service.icon }}" aria-hidden="true"></i>
+        <div><h3>{{ service.title }}</h3><p>{{ service.short }}</p></div>
+        <div class="price-value">{% if service.price_from %}от {{ service.price_from|money }}<small>сум за м²</small>{% else %}по проекту<small>смета после замера</small>{% endif %}</div>
       </div>
       {% endfor %}
     </div>
   </div>
 </section>
 
-<section class="section section-dark">
-  <div class="container">
+{% if projects %}
+<section class="section" style="padding-top:0">
+  <div class="wrap">
     <div class="section-head">
-      <span class="eyebrow">Как мы работаем</span>
-      <h2>5 шагов до готового ремонта</h2>
+      <h2>Как было и как стало</h2>
+      <p>Потяните ползунок на фото, чтобы сравнить квартиру до и после ремонта.</p>
     </div>
-    <div class="steps">
-      <div class="step"><span>01</span><h4>Заявка</h4><p>Оставляете заявку, мы перезваниваем за 15 минут</p></div>
-      <div class="step"><span>02</span><h4>Замер</h4><p>Бесплатно выезжаем на объект и делаем замеры</p></div>
-      <div class="step"><span>03</span><h4>Смета</h4><p>Готовим точную смету — цена фиксируется в договоре</p></div>
-      <div class="step"><span>04</span><h4>Работы</h4><p>Делаем ремонт и присылаем фотоотчёты каждую неделю</p></div>
-      <div class="step"><span>05</span><h4>Сдача</h4><p>Принимаете объект и получаете гарантию</p></div>
+    {% with featured=projects.0 %}
+    <div class="featured">
+      <div class="compare" style="--pos:50%">
+        <img src="{{ featured.image_after.url }}" alt="{{ featured.title }} после ремонта">
+        <img class="before" src="{{ featured.image_before.url }}" alt="{{ featured.title }} до ремонта">
+        <input type="range" min="0" max="100" value="50" aria-label="Сравнить до и после">
+        <span class="compare-handle"></span>
+        <span class="compare-tag b">До</span><span class="compare-tag a">После</span>
+      </div>
+      <div>
+        <h3>{{ featured.title }}</h3>
+        <dl class="facts">
+          {% if featured.location %}<dt>Где</dt><dd>{{ featured.location }}</dd>{% endif %}
+          {% if featured.area %}<dt>Площадь</dt><dd>{{ featured.area }} м²</dd>{% endif %}
+          {% if featured.duration %}<dt>Срок</dt><dd>{{ featured.duration }}</dd>{% endif %}
+        </dl>
+        <p class="muted">{{ featured.description|truncatewords:24 }}</p>
+        <a href="{% url 'project_detail' featured.pk %}" class="btn-line">Подробнее об объекте</a>
+      </div>
+    </div>
+    {% endwith %}
+    <div class="projects">
+      {% for project in projects|slice:"1:" %}{% include "site_app/_project_card.html" %}{% endfor %}
+    </div>
+    <div class="more-link"><a href="{% url 'portfolio' %}" class="btn-line">Все объекты</a></div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section steps-sec">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Как проходит ремонт</h2>
+      <p>От звонка до сдачи объекта отвечает один инженер. Его номер у вас с первого дня.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Заявка</h3><p>Перезваниваем в течение 15 минут и договариваемся о замере</p></li>
+      <li><h3>Замер</h3><p>Инженер приезжает бесплатно и обсуждает с вами планы</p></li>
+      <li><h3>Смета и договор</h3><p>Фиксируем цену и сроки. Оплата по этапам, без полной предоплаты</p></li>
+      <li><h3>Работы</h3><p>Бригада работает по графику, фотоотчёт приходит каждую неделю</p></li>
+      <li><h3>Сдача</h3><p>Принимаете квартиру по списку и получаете гарантию</p></li>
+    </ol>
+    <div class="promises">
+      <div><b>Цена не растёт</b><span>Если работ оказалось больше, разницу оплачиваем мы.</span></div>
+      <div><b>Срок в договоре</b><span>За каждый день задержки возвращаем 0,1% стоимости работ.</span></div>
+      <div><b>Гарантия {{ company.warranty_years }} лет</b><span>Если что-то сломалось, приедем и исправим бесплатно.</span></div>
     </div>
   </div>
 </section>
 
-<section class="section">
-  <div class="container">
-    <div class="section-head d-flex flex-wrap justify-content-between align-items-end gap-3">
-      <div><span class="eyebrow">Портфолио</span><h2>Объекты до и после</h2></div>
-      <a href="{% url 'portfolio' %}" class="link-arrow">Все объекты <i class="bi bi-arrow-right"></i></a>
-    </div>
-    <div class="row g-4">
-      {% for project in projects %}
-      <div class="col-md-6 col-lg-4">{% include "site_app/_project_card.html" %}</div>
-      {% endfor %}
-    </div>
-    <p class="hint"><i class="bi bi-hand-index"></i> Наведите на фото, чтобы увидеть, как было до ремонта</p>
-  </div>
-</section>
-
-<section class="section section-soft" id="reviews">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Отзывы</span>
-      <h2>Что говорят клиенты</h2>
-    </div>
-    <div class="row g-4">
+{% if reviews %}
+<section class="section" id="reviews">
+  <div class="wrap">
+    <div class="section-head"><h2>Отзывы клиентов</h2></div>
+    <div class="reviews">
       {% for review in reviews %}
-      <div class="col-md-6 col-lg-4">
-        <div class="review-card">
-          <div class="stars">{% for i in "12345" %}<i class="bi {% if forloop.counter <= review.rating %}bi-star-fill{% else %}bi-star{% endif %}"></i>{% endfor %}</div>
-          <p>«{{ review.text }}»</p>
-          <div class="review-author"><span class="avatar">{{ review.author|first }}</span>{{ review.author }}</div>
-        </div>
-      </div>
+      <figure class="review">
+        <div class="stars" aria-label="Оценка {{ review.rating }} из 5">{% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</div>
+        <blockquote>{{ review.text }}</blockquote>
+        <figcaption>{{ review.author }}</figcaption>
+      </figure>
       {% endfor %}
     </div>
   </div>
 </section>
+{% endif %}
 
-<section class="section" id="contact">
-  <div class="container">
-    <div class="cta-box">
-      <div class="row g-4 align-items-center">
-        <div class="col-lg-4">
-          <span class="eyebrow">Бесплатно</span>
-          <h2 class="mb-3">Рассчитаем стоимость вашего ремонта</h2>
-          <p class="text-muted mb-0">Оставьте заявку — инженер перезвонит, ответит на вопросы и запишет на бесплатный замер.</p>
-        </div>
-        <div class="col-lg-8">{% include "site_app/_lead_form.html" %}</div>
-      </div>
+<section class="section order" id="order">
+  <div class="wrap order-grid">
+    <div>
+      <h2>Запишитесь на бесплатный замер</h2>
+      <p>Инженер приедет в удобное время, сделает замеры и на месте назовёт ориентировочную цену. Это ни к чему вас не обязывает.</p>
+      <ul class="order-contacts">
+        {% if company.phone %}<li><i class="bi bi-telephone"></i><a href="tel:{{ company.phone|cut:' ' }}">{{ company.phone }}</a></li>{% endif %}
+        {% if company.telegram %}<li><i class="bi bi-telegram"></i><a href="https://t.me/{{ company.telegram }}" target="_blank" rel="noopener">@{{ company.telegram }}</a></li>{% endif %}
+        {% if company.work_hours %}<li><i class="bi bi-clock"></i><span>{{ company.work_hours }}</span></li>{% endif %}
+      </ul>
     </div>
+    <div class="form-card">{% include "site_app/_lead_form.html" %}</div>
   </div>
 </section>
 {% endblock %}

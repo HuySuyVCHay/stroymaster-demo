@@ -1,26 +1,28 @@
 {% extends "site_app/base.html" %}
 {% load humanize_extras %}
-{% block title %}Услуги — {{ company.name }}{% endblock %}
+{% block title %}Услуги и цены — {{ company.name }}{% endblock %}
 {% block content %}
 <section class="page-head">
-  <div class="container">
-    <span class="eyebrow">Что мы делаем</span>
+  <div class="wrap">
     <h1>Услуги и цены</h1>
-    <p>Цены указаны за работу. Точную стоимость считаем после бесплатного замера и фиксируем в договоре.</p>
+    <p>Цены указаны за работу. Точную стоимость считаем на бесплатном замере и фиксируем в договоре.</p>
   </div>
 </section>
-<section class="section pt-5">
-  <div class="container">
+<section class="section">
+  <div class="wrap">
     <div class="price-list">
       {% for service in services %}
       <div class="price-row">
-        <div class="service-icon sm"><i class="bi {{ service.icon }}"></i></div>
-        <div class="flex-grow-1"><h3>{{ service.title }}</h3><p>{{ service.short }}</p></div>
-        <div class="price-value">{% if service.price_from %}от {{ service.price_from|money }} <small>сум/м²</small>{% else %}по смете{% endif %}</div>
+        <i class="ico bi {{ service.icon }}" aria-hidden="true"></i>
+        <div><h3>{{ service.title }}</h3><p>{{ service.short }}</p></div>
+        <div class="price-value">{% if service.price_from %}от {{ service.price_from|money }}<small>сум за м²</small>{% else %}по проекту<small>смета после замера</small>{% endif %}</div>
       </div>
       {% endfor %}
     </div>
-    <div class="text-center mt-5"><a href="{% url 'home' %}#contact" class="btn btn-accent btn-lg px-5">Заказать бесплатный замер</a></div>
+    <div class="list-foot">
+      <a href="{% url 'home' %}#order" class="btn-main">Вызвать замерщика бесплатно</a>
+      <a href="{% url 'home' %}#calc" class="btn-line">Посчитать стоимость</a>
+    </div>
   </div>
 </section>
 {% endblock %}

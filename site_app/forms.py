@@ -10,18 +10,21 @@ class LeadForm(forms.ModelForm):
         model = Lead
         fields = ["name", "phone", "service", "message"]
         widgets = {
-            "name": forms.TextInput(attrs={"placeholder": "Ваше имя"}),
+            "name": forms.TextInput(attrs={"placeholder": "Например, Дилноза"}),
             "phone": forms.TextInput(attrs={"placeholder": "+998 90 123 45 67", "inputmode": "tel"}),
-            "message": forms.Textarea(attrs={"placeholder": "Опишите объект: площадь, что нужно сделать", "rows": 3}),
+            "message": forms.Textarea(attrs={"placeholder": "Площадь, район, когда хотите начать", "rows": 3}),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["service"].queryset = Service.objects.filter(is_active=True)
-        self.fields["service"].empty_label = "Выберите услугу"
-        for field in self.fields.values():
-            field.widget.attrs["class"] = "form-control form-control-lg"
-        self.fields["service"].widget.attrs["class"] = "form-select form-select-lg"
+        self.fields["service"].empty_label = "Пока не знаю, нужна консультация"
+        self.fields["name"].label = "Как к вам обращаться"
+        self.fields["phone"].label = "Телефон"
+        self.fields["service"].label = "Что нужно сделать"
+        self.fields["message"].label = "Комментарий"
+        self.fields["name"].widget.attrs["autocomplete"] = "name"
+        self.fields["phone"].widget.attrs["autocomplete"] = "tel"
 
     def clean_phone(self):
         phone = self.cleaned_data["phone"]
